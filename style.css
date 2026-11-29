@@ -612,11 +612,19 @@ body {
   color: var(--cream);
 }
 
-/* Drawings Grid */
+/* Drawings Grid (3-Column Layout for Type 1, Type 2 & Type 3) */
 .gazu-drawings-grid {
   display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.cad-mock-interior {
+  display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 35px;
+  grid-template-rows: 40px 40px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .gazu-drawing-card {
