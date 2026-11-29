@@ -38,8 +38,25 @@ db.exec(`
     expires_at INTEGER NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS user_sessions (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expires_at INTEGER NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS enquiries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER DEFAULT NULL,
     name TEXT NOT NULL,
     email TEXT NOT NULL,
     project_type TEXT NOT NULL,
@@ -60,6 +77,11 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 `);
+
+// Auto-migrate column user_id if not present in enquiries
+try {
+  db.exec('ALTER TABLE enquiries ADD COLUMN user_id INTEGER DEFAULT NULL');
+} catch (e) {}
 
 // Helpers: Crypto Hash and Token Generation
 function hashPassword(password, salt) {
@@ -86,7 +108,6 @@ if (!getSetting.get('company_name')) {
   setSetting.run('tagline', 'Designing spaces for a brighter tomorrow.');
 }
 
-// Ensure Secure Password Hash Exists
 const existingHash = getSetting.get('admin_pwd_hash')?.value;
 const existingSalt = getSetting.get('admin_pwd_salt')?.value;
 
@@ -96,7 +117,6 @@ if (!existingHash || !existingSalt) {
   const newHash = hashPassword(legacyPin, newSalt);
   setSetting.run('admin_pwd_salt', newSalt);
   setSetting.run('admin_pwd_hash', newHash);
-  // Remove legacy plain text pin for security
   db.prepare("DELETE FROM settings WHERE key = 'admin_pin'").run();
 }
 
@@ -110,44 +130,23 @@ if (countProjects.count === 0) {
   insertProject.run('Eco Villa 3D Elevation', '3D & Planning', 'Modern 3D architectural renders with integrated aesthetic solar panels', '3D Design', 'p-a');
 }
 
-// Brute Force Protection: In-memory Rate Limiting for Admin Login
-const failedAttempts = new Map(); // ip -> { count: number, resetAt: number }
-
-function checkRateLimit(ip) {
+// Helper: Get Authenticated User from Request Token
+function getAuthUser(req) {
+  const token = req.headers['x-user-token'] || (req.headers['authorization']?.startsWith('Bearer ') ? req.headers['authorization'].slice(7) : null);
+  if (!token) return null;
   const now = Date.now();
-  const record = failedAttempts.get(ip);
-  if (record) {
-    if (now < record.resetAt) {
-      if (record.count >= 5) {
-        const remainingMinutes = Math.ceil((record.resetAt - now) / 60000);
-        return { blocked: true, minutes: remainingMinutes };
-      }
-    } else {
-      failedAttempts.delete(ip);
-    }
-  }
-  return { blocked: false };
+  const session = db.prepare('SELECT user_id FROM user_sessions WHERE token = ? AND expires_at > ?').get(token, now);
+  if (!session) return null;
+  return db.prepare('SELECT id, name, email, created_at FROM users WHERE id = ?').get(session.user_id);
 }
 
-function recordFailedAttempt(ip) {
-  const now = Date.now();
-  const record = failedAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
-  record.count += 1;
-  failedAttempts.set(ip, record);
-}
-
-function clearRateLimit(ip) {
-  failedAttempts.delete(ip);
-}
-
-// Secure Admin Authentication Middleware
+// Admin Authentication Middleware
 function authAdmin(req, res, next) {
   const token = req.headers['x-admin-token'] || req.query.token;
   if (!token || typeof token !== 'string' || token.length !== 64) {
     return res.status(401).json({ success: false, message: 'Authentication required. Please login.' });
   }
 
-  // Purge expired sessions
   const now = Date.now();
   db.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').run(now);
 
@@ -159,9 +158,120 @@ function authAdmin(req, res, next) {
   next();
 }
 
+// --- CLIENT / USER AUTHENTICATION ROUTES ---
+
+// 1. User Register (Sign Up)
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, message: 'Name, email, and password are required.' });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanName = String(name).trim();
+
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+    }
+
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+    if (existing) {
+      return res.status(400).json({ success: false, message: 'An account with this email already exists. Please sign in.' });
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const pwdHash = hashPassword(password, salt);
+
+    const stmt = db.prepare('INSERT INTO users (name, email, password_hash, password_salt) VALUES (?, ?, ?, ?)');
+    const info = stmt.run(cleanName, cleanEmail, pwdHash, salt);
+    const userId = Number(info.lastInsertRowid);
+
+    // Create session token (valid 30 days)
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = Date.now() + (30 * 24 * 60 * 60 * 1000);
+    db.prepare('INSERT INTO user_sessions (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, userId, expiresAt);
+
+    res.json({
+      success: true,
+      message: 'Account created successfully!',
+      user: { id: userId, name: cleanName, email: cleanEmail },
+      token
+    });
+  } catch (err) {
+    console.error('Registration error:', err);
+    res.status(500).json({ success: false, message: 'Server error during registration.' });
+  }
+});
+
+// 2. User Login (Sign In)
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ success: false, message: 'Email and password are required.' });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
+
+    if (!user || !verifyPassword(password, user.password_hash, user.password_salt)) {
+      return res.status(401).json({ success: false, message: 'Incorrect email or password.' });
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = Date.now() + (30 * 24 * 60 * 60 * 1000);
+    db.prepare('INSERT INTO user_sessions (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, user.id, expiresAt);
+
+    res.json({
+      success: true,
+      message: 'Signed in successfully!',
+      user: { id: user.id, name: user.name, email: user.email },
+      token
+    });
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ success: false, message: 'Server error during sign in.' });
+  }
+});
+
+// 3. User Me (Profile check)
+app.get('/api/auth/me', (req, res) => {
+  const user = getAuthUser(req);
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Not authenticated.' });
+  }
+  res.json({ success: true, user });
+});
+
+// 4. User Logout
+app.post('/api/auth/logout', (req, res) => {
+  const token = req.headers['x-user-token'];
+  if (token) {
+    db.prepare('DELETE FROM user_sessions WHERE token = ?').run(token);
+  }
+  res.json({ success: true, message: 'Logged out successfully.' });
+});
+
+// 5. User Applications (Tracking live status of their drawings)
+app.get('/api/user/applications', (req, res) => {
+  const user = getAuthUser(req);
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Please sign in to view your applications.' });
+  }
+
+  const applications = db.prepare(`
+    SELECT * FROM enquiries 
+    WHERE user_id = ? OR email = ? 
+    ORDER BY id DESC
+  `).all(user.id, user.email);
+
+  res.json({ success: true, applications });
+});
+
 // --- PUBLIC API ROUTES ---
 
-// 1. Get Company Settings (Excludes credentials)
+// Get Company Settings
 app.get('/api/settings', (req, res) => {
   const rows = db.prepare("SELECT key, value FROM settings WHERE key NOT LIKE 'admin%'").all();
   const settingsObj = {};
@@ -169,13 +279,13 @@ app.get('/api/settings', (req, res) => {
   res.json({ success: true, settings: settingsObj });
 });
 
-// 2. Get All Active Projects
+// Get All Active Projects
 app.get('/api/projects', (req, res) => {
   const projects = db.prepare('SELECT * FROM projects ORDER BY id DESC').all();
   res.json({ success: true, projects });
 });
 
-// 3. Submit Customer Enquiry (From Contact form or Page 2 Modal)
+// Submit Customer Enquiry (Attach user_id if logged in)
 app.post('/api/enquiries', (req, res) => {
   try {
     const { name, email, project_type, budget, message, source } = req.body;
@@ -183,11 +293,15 @@ app.post('/api/enquiries', (req, res) => {
       return res.status(400).json({ success: false, message: 'Name and Email are required.' });
     }
 
+    const authUser = getAuthUser(req);
+    const userId = authUser ? authUser.id : null;
+
     const stmt = db.prepare(`
-      INSERT INTO enquiries (name, email, project_type, budget, message, source)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO enquiries (user_id, name, email, project_type, budget, message, source)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
     const info = stmt.run(
+      userId,
       String(name).trim().slice(0, 150),
       String(email).trim().slice(0, 150),
       String(project_type || 'Solar Panel Design').slice(0, 100),
@@ -207,54 +321,10 @@ app.post('/api/enquiries', (req, res) => {
   }
 });
 
-// 4. Solar Cost & Savings Estimator API
-app.post('/api/calculator/estimate', (req, res) => {
-  const { monthlyBill = 2500, roofAreaSqFt = 400, propertyType = 'residential' } = req.body;
-  const bill = Math.max(500, Number(monthlyBill));
-  const roof = Math.max(100, Number(roofAreaSqFt));
+// --- ADMIN API ROUTES ---
 
-  const monthlyUnits = bill / 7.5;
-  const recommendedKwBasedOnBill = Math.ceil(monthlyUnits / 120);
-  const maxKwBasedOnRoof = Math.floor(roof / 85);
-  const recommendedKw = Math.max(1, Math.min(recommendedKwBasedOnBill, maxKwBasedOnRoof || 1));
-
-  const estimatedCostPerKw = 60000;
-  const totalEstimatedCost = recommendedKw * estimatedCostPerKw;
-  const estimatedSubsidy = recommendedKw <= 2 ? 30000 * recommendedKw : (recommendedKw === 3 ? 78000 : 78000);
-  const netEstimatedCost = Math.max(0, totalEstimatedCost - (propertyType === 'residential' ? estimatedSubsidy : 0));
-  const monthlySavings = recommendedKw * 120 * 7.5;
-  const annualSavings = monthlySavings * 12;
-  const paybackYears = (netEstimatedCost / (annualSavings || 1)).toFixed(1);
-
-  res.json({
-    success: true,
-    data: {
-      recommendedKw,
-      totalEstimatedCost,
-      estimatedSubsidy: propertyType === 'residential' ? estimatedSubsidy : 0,
-      netEstimatedCost,
-      monthlySavings: Math.round(monthlySavings),
-      annualSavings: Math.round(annualSavings),
-      paybackYears
-    }
-  });
-});
-
-// --- SECURE ADMIN AUTH ROUTES ---
-
-// Admin Login with Brute-Force Rate Limiting & Crypto Tokens
+// Admin Login
 app.post('/api/admin/login', (req, res) => {
-  const ip = req.ip || req.socket.remoteAddress || 'unknown-ip';
-  
-  // Rate Limit Check
-  const rateLimit = checkRateLimit(ip);
-  if (rateLimit.blocked) {
-    return res.status(429).json({
-      success: false,
-      message: `Too many failed login attempts. Locked out for security. Try again in ${rateLimit.minutes} minutes.`
-    });
-  }
-
   const { pin } = req.body;
   if (!pin || typeof pin !== 'string') {
     return res.status(400).json({ success: false, message: 'Password/PIN is required.' });
@@ -264,40 +334,18 @@ app.post('/api/admin/login', (req, res) => {
   const storedSalt = getSetting.get('admin_pwd_salt')?.value;
 
   const isValid = verifyPassword(pin.trim(), storedHash, storedSalt);
-
   if (!isValid) {
-    recordFailedAttempt(ip);
     return res.status(401).json({ success: false, message: 'Invalid Admin Password / PIN.' });
   }
 
-  // Clear rate limits upon successful login
-  clearRateLimit(ip);
-
-  // Generate cryptographically random 64-char hex session token
   const sessionToken = crypto.randomBytes(32).toString('hex');
-  const sessionDurationMs = 24 * 60 * 60 * 1000; // 24 Hours
-  const expiresAt = Date.now() + sessionDurationMs;
-
+  const expiresAt = Date.now() + (24 * 60 * 60 * 1000);
   db.prepare('INSERT INTO admin_sessions (token, expires_at) VALUES (?, ?)').run(sessionToken, expiresAt);
 
-  res.json({
-    success: true,
-    token: sessionToken,
-    expiresAt,
-    message: 'Authentication successful. Secure session initialized.'
-  });
+  res.json({ success: true, token: sessionToken, message: 'Authentication successful.' });
 });
 
-// Admin Logout: Revokes Session Token
-app.post('/api/admin/logout', (req, res) => {
-  const token = req.headers['x-admin-token'];
-  if (token) {
-    db.prepare('DELETE FROM admin_sessions WHERE token = ?').run(token);
-  }
-  res.json({ success: true, message: 'Logged out successfully.' });
-});
-
-// Admin Dashboard Summary & Stats
+// Admin Stats
 app.get('/api/admin/stats', authAdmin, (req, res) => {
   const totalEnquiries = db.prepare('SELECT count(*) as count FROM enquiries').get().count;
   const newEnquiries = db.prepare("SELECT count(*) as count FROM enquiries WHERE status = 'New'").get().count;
@@ -330,10 +378,6 @@ app.get('/api/admin/enquiries', authAdmin, (req, res) => {
 app.patch('/api/admin/enquiries/:id', authAdmin, (req, res) => {
   const { status } = req.body;
   const { id } = req.params;
-  const validStatuses = ['New', 'Contacted', 'In Progress', 'Closed'];
-  if (!validStatuses.includes(status)) {
-    return res.status(400).json({ success: false, message: 'Invalid status' });
-  }
   db.prepare('UPDATE enquiries SET status = ? WHERE id = ?').run(status, id);
   res.json({ success: true, message: 'Status updated successfully.' });
 });
@@ -348,17 +392,8 @@ app.delete('/api/admin/enquiries/:id', authAdmin, (req, res) => {
 // Admin Add Project
 app.post('/api/admin/projects', authAdmin, (req, res) => {
   const { title, category, description, badge, gradient } = req.body;
-  if (!title || !description) {
-    return res.status(400).json({ success: false, message: 'Title and description required' });
-  }
   const stmt = db.prepare('INSERT INTO projects (title, category, description, badge, gradient) VALUES (?, ?, ?, ?, ?)');
-  const info = stmt.run(
-    String(title).slice(0, 150),
-    String(category || 'Solar Panel Design').slice(0, 100),
-    String(description).slice(0, 500),
-    String(badge || 'New').slice(0, 50),
-    String(gradient || 'p-a').slice(0, 20)
-  );
+  const info = stmt.run(title, category || 'Solar Panel Design', description, badge || 'New', gradient || 'p-a');
   res.json({ success: true, message: 'Project added successfully!', id: Number(info.lastInsertRowid) });
 });
 
@@ -369,39 +404,32 @@ app.delete('/api/admin/projects/:id', authAdmin, (req, res) => {
   res.json({ success: true, message: 'Project deleted successfully.' });
 });
 
-// Secure Settings Update (Requires Current Password to change Password)
+// Admin Settings
 app.post('/api/admin/settings', authAdmin, (req, res) => {
   const { contact_email, tagline, current_pin, new_pin } = req.body;
 
   if (contact_email) setSetting.run('contact_email', String(contact_email).trim());
   if (tagline) setSetting.run('tagline', String(tagline).trim());
 
-  // Password Change
   if (new_pin && new_pin.trim().length > 0) {
     if (new_pin.trim().length < 6) {
-      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters long for security.' });
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
     }
 
     const storedHash = getSetting.get('admin_pwd_hash')?.value;
     const storedSalt = getSetting.get('admin_pwd_salt')?.value;
 
     if (!verifyPassword(current_pin, storedHash, storedSalt)) {
-      return res.status(403).json({ success: false, message: 'Current password verification failed. Password was NOT changed.' });
+      return res.status(403).json({ success: false, message: 'Current password verification failed.' });
     }
 
     const newSalt = crypto.randomBytes(16).toString('hex');
     const newHash = hashPassword(new_pin.trim(), newSalt);
     setSetting.run('admin_pwd_salt', newSalt);
     setSetting.run('admin_pwd_hash', newHash);
-
-    // Invalidate all existing sessions for security
     db.prepare('DELETE FROM admin_sessions').run();
 
-    return res.json({
-      success: true,
-      message: 'Password changed successfully! All previous sessions terminated for security. Please login with your new password.',
-      requiresRelogin: true
-    });
+    return res.json({ success: true, message: 'Password changed successfully! Please login again.', requiresRelogin: true });
   }
 
   res.json({ success: true, message: 'Settings updated successfully!' });

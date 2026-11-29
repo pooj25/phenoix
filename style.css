@@ -1010,3 +1010,150 @@ body {
     gap: 20px;
   }
 }
+
+/* =========================================
+   CLIENT AUTH & MY APPLICATIONS STYLES
+========================================= */
+.nav-auth-btn {
+  background: var(--pitch-black);
+  color: #ffffff;
+  border: 1px solid var(--pitch-black);
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-auth-btn:hover {
+  background: #27272a;
+}
+
+.nav-user-greeting {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pitch-black);
+  letter-spacing: 0.5px;
+}
+
+.nav-myapps-btn {
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  color: var(--pitch-black);
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-myapps-btn:hover {
+  background: var(--pitch-black);
+  color: #ffffff;
+  border-color: var(--pitch-black);
+}
+
+.nav-logout-btn {
+  background: transparent;
+  border: 1px solid #d4d4d8;
+  color: #71717a;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.nav-logout-btn:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Auth Tabs */
+.auth-tabs-row {
+  display: flex;
+  border-bottom: 2px solid #e4e4e7;
+  margin-bottom: 24px;
+}
+
+.auth-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #71717a;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.auth-tab.active {
+  color: var(--pitch-black);
+}
+
+.auth-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--pitch-black);
+}
+
+/* My Applications Tracking Card */
+.my-apps-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.app-track-card {
+  background: #f8f8f9;
+  border: 1px solid #e4e4e7;
+  border-radius: 4px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.app-track-info h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pitch-black);
+  margin-bottom: 4px;
+}
+
+.app-track-info p {
+  font-size: 12px;
+  color: #71717a;
+}
+
+.app-status-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 5px 12px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.st-New { background: #ffedd5; color: #c2410c; }
+.st-Contacted { background: #e0f2fe; color: #0369a1; }
+.st-InProgress { background: #fef08a; color: #854d0e; }
+.st-Closed { background: #dcfce7; color: #15803d; }
