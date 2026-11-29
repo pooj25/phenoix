@@ -1,14 +1,18 @@
 :root {
-  --black: #09090b;
-  --pitch-black: #000000;
-  --dark-grey: #18181b;
-  --mid-grey: #52525b;
-  --light-border: #e4e4e7;
-  --stone-bg: #ece9e2;
-  --stone-light: #f5f4f0;
+  /* Exact Santai Brand Palette from User Guideline */
+  --dark-brick: #601100;
+  --rust: #b32000;
+  --cream: #f0e7c8;
+  --cream-light: #faf7ef;
+  --cream-dark: #e2d7b3;
   --white: #ffffff;
-  --card-bg: #ffffff;
-  --accent-gold: #c5a059;
+  
+  --text-dark: #601100;
+  --text-body: #4a1306;
+  --text-muted: #803020;
+  --border-cream: #ded2ab;
+  --border-brick: #7a1804;
+  --shadow-warm: 0 10px 30px rgba(96, 17, 0, 0.08);
 }
 
 * {
@@ -23,42 +27,43 @@ html {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--stone-bg);
-  color: var(--black);
+  background: var(--cream);
+  color: var(--text-dark);
   line-height: 1.5;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
 /* =========================================
-   TOP ANNOUNCEMENT BAR (GAZU Style)
+   TOP ANNOUNCEMENT BAR (#601100 Deep Brick)
 ========================================= */
 .top-announcement-bar {
-  background: var(--pitch-black);
-  color: #a1a1aa;
+  background: var(--dark-brick);
+  color: var(--cream);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  padding: 8px 5%;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 10px 5%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   text-transform: uppercase;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--border-brick);
 }
 
 .top-announcement-bar a {
-  color: #ffffff;
+  color: var(--white);
   text-decoration: underline;
+  font-weight: 800;
 }
 
 /* =========================================
-   MAIN NAVBAR (GAZU Style)
+   MAIN NAVBAR (#F0E7C8 Warm Cream)
 ========================================= */
 .gazu-navbar {
-  height: 72px;
-  background: var(--stone-bg);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  height: 74px;
+  background: var(--cream);
+  border-bottom: 2px solid var(--border-cream);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -66,7 +71,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(96, 17, 0, 0.04);
 }
 
 .nav-left-links {
@@ -76,84 +81,100 @@ body {
 
 .nav-left-links a {
   text-decoration: none;
-  color: var(--black);
+  color: var(--dark-brick);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1px;
-  transition: opacity 0.2s;
+  transition: color 0.2s;
 }
 
 .nav-left-links a:hover {
-  opacity: 0.6;
+  color: var(--rust);
 }
 
-/* Center Giant Brand */
+/* Center Giant Brand Title */
 .gazu-brand-logo {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 900;
   letter-spacing: 3px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   text-decoration: none;
   text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.gazu-brand-logo:hover {
+  color: var(--rust);
 }
 
 .nav-right-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 .nav-email-link {
-  font-size: 12px;
-  color: var(--black);
-  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--dark-brick);
+  font-weight: 700;
   text-decoration: none;
+}
+
+.nav-email-link:hover {
+  text-decoration: underline;
+  color: var(--rust);
 }
 
 .nav-admin-btn {
   text-decoration: none;
   font-size: 11px;
   font-weight: 800;
-  color: #ffffff;
-  background: var(--pitch-black);
-  padding: 7px 14px;
+  color: var(--cream);
+  background: var(--dark-brick);
+  padding: 8px 16px;
   border-radius: 4px;
   letter-spacing: 1px;
+  transition: background 0.2s;
+}
+
+.nav-admin-btn:hover {
+  background: var(--rust);
 }
 
 .nav-cta-btn {
-  background: transparent;
-  border: 1.5px solid var(--pitch-black);
-  color: var(--pitch-black);
+  background: var(--rust);
+  border: none;
+  color: var(--white);
   font-size: 11px;
-  font-weight: 800;
-  padding: 7px 16px;
+  font-weight: 900;
+  padding: 9px 18px;
   border-radius: 4px;
   cursor: pointer;
   letter-spacing: 1px;
   transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(179, 32, 0, 0.25);
 }
 
 .nav-cta-btn:hover {
-  background: var(--pitch-black);
-  color: #ffffff;
+  background: var(--dark-brick);
+  transform: translateY(-1px);
 }
 
 /* =========================================
-   PAGE 1: GAZU HERO SECTION
+   PAGE 1: HERO SECTION
 ========================================= */
 .gazu-hero-section {
   position: relative;
   overflow: hidden;
-  padding: 80px 6% 90px;
-  background: var(--stone-bg);
+  padding: 85px 6% 95px;
+  background: var(--cream);
   min-height: 580px;
   display: flex;
   align-items: center;
 }
 
-/* Giant Background Watermark Text "PHENOIX" */
+/* Giant Watermark "PHENOIX" in Rust Tint */
 .giant-watermark-text {
   position: absolute;
   top: 50%;
@@ -162,7 +183,7 @@ body {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: clamp(120px, 20vw, 290px);
   font-weight: 900;
-  color: rgba(0, 0, 0, 0.05);
+  color: rgba(179, 32, 0, 0.07);
   letter-spacing: 8px;
   white-space: nowrap;
   pointer-events: none;
@@ -183,26 +204,26 @@ body {
 }
 
 .hero-eyebrow {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 2.5px;
-  color: var(--mid-grey);
+  color: var(--rust);
   margin-bottom: 16px;
 }
 
 .hero-main-heading {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: clamp(38px, 5.5vw, 68px);
+  font-size: clamp(40px, 5.5vw, 68px);
   font-weight: 900;
   line-height: 1.02;
-  color: var(--pitch-black);
-  letter-spacing: -1.5px;
+  color: var(--dark-brick);
+  letter-spacing: -1px;
   margin-bottom: 24px;
 }
 
 .hero-lead-text {
   font-size: 16px;
-  color: var(--mid-grey);
+  color: var(--text-body);
   line-height: 1.65;
   max-width: 520px;
   margin-bottom: 35px;
@@ -215,39 +236,41 @@ body {
 }
 
 .btn-solid-black {
-  background: var(--pitch-black);
-  color: #ffffff;
-  border: 1px solid var(--pitch-black);
+  background: var(--rust);
+  color: var(--white);
+  border: 2px solid var(--rust);
   padding: 16px 36px;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
+  box-shadow: 0 8px 24px rgba(179, 32, 0, 0.3);
   transition: all 0.25s ease;
 }
 
 .btn-solid-black:hover {
-  background: #27272a;
-  border-color: #27272a;
+  background: var(--dark-brick);
+  border-color: var(--dark-brick);
   transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(96, 17, 0, 0.35);
 }
 
 .btn-outline-text {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.5px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   text-decoration: underline;
   text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: color 0.2s;
 }
 
 .btn-outline-text:hover {
-  opacity: 0.6;
+  color: var(--rust);
 }
 
 /* Hero Right Box */
@@ -258,52 +281,52 @@ body {
 
 .hero-card-meta {
   background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  padding: 35px 30px;
-  border-radius: 4px;
+  border: 2px solid var(--border-cream);
+  padding: 38px 32px;
+  border-radius: 8px;
   width: 100%;
   max-width: 340px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-warm);
   text-align: center;
   position: relative;
 }
 
 .meta-badge {
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 900;
   letter-spacing: 2px;
-  color: var(--pitch-black);
-  border-bottom: 2px solid var(--pitch-black);
+  color: var(--rust);
+  border-bottom: 2px solid var(--rust);
   display: inline-block;
   padding-bottom: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .hero-logo-img {
-  width: 90px;
-  height: 90px;
-  border-radius: 10px;
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
   object-fit: contain;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  margin: 0 auto 16px;
+  background: var(--dark-brick);
+  border: 3px solid var(--dark-brick);
+  margin: 0 auto 18px;
   display: block;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 18px rgba(96, 17, 0, 0.15);
 }
 
 .meta-company {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 900;
   letter-spacing: 1px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   margin-bottom: 4px;
 }
 
 .meta-deliver {
   font-size: 11px;
-  color: var(--mid-grey);
-  font-weight: 700;
+  color: var(--text-muted);
+  font-weight: 800;
   letter-spacing: 1px;
 }
 
@@ -313,10 +336,11 @@ body {
 }
 
 .down-arrow-wrap span {
-  font-size: 24px;
+  font-size: 26px;
+  font-weight: 900;
   display: inline-block;
   animation: bounceDown 1.5s infinite;
-  color: var(--pitch-black);
+  color: var(--rust);
 }
 
 @keyframes bounceDown {
@@ -325,74 +349,75 @@ body {
 }
 
 /* =========================================
-   PITCH-BLACK CATEGORY BAR (Exact GAZU Look)
+   PITCH-BRICK CATEGORY BAR (#601100 Solid)
 ========================================= */
 .gazu-black-category-bar {
-  background: var(--pitch-black);
-  color: #ffffff;
-  padding: 65px 6%;
+  background: var(--dark-brick);
+  color: var(--white);
+  padding: 68px 6%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 35px;
-  border-top: 1px solid #1f1f23;
-  border-bottom: 1px solid #1f1f23;
+  border-top: 3px solid var(--rust);
+  border-bottom: 3px solid var(--rust);
 }
 
 .category-col {
-  border-left: 1px solid #27272a;
-  padding-left: 28px;
+  border-left: 2px solid var(--border-brick);
+  padding-left: 30px;
   display: flex;
   flex-direction: column;
 }
 
 .cat-num {
   font-size: 12px;
-  font-weight: 800;
-  color: #71717a;
+  font-weight: 900;
+  color: var(--cream);
   letter-spacing: 2px;
   margin-bottom: 12px;
 }
 
 .cat-info h3 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: 1px;
   margin-bottom: 8px;
-  color: #ffffff;
+  color: var(--white);
 }
 
 .cat-info p {
-  font-size: 13px;
-  color: #a1a1aa;
-  line-height: 1.5;
-  margin-bottom: 20px;
+  font-size: 13.5px;
+  color: var(--cream);
+  line-height: 1.55;
+  margin-bottom: 22px;
   flex: 1;
+  opacity: 0.9;
 }
 
 .cat-link {
   background: none;
   border: none;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
+  color: var(--cream);
+  font-size: 12.5px;
+  font-weight: 900;
   letter-spacing: 1.5px;
   text-decoration: underline;
   cursor: pointer;
   text-align: left;
   padding: 0;
-  transition: opacity 0.2s;
+  transition: color 0.2s;
 }
 
 .cat-link:hover {
-  opacity: 0.7;
+  color: var(--white);
 }
 
 /* =========================================
-   EDITORIAL SPECIFICATIONS (New Vibes Style)
+   EDITORIAL SPECIFICATIONS
 ========================================= */
 .gazu-editorial-section {
-  padding: 90px 6%;
+  padding: 95px 6%;
   max-width: 1250px;
   margin: 0 auto;
   display: grid;
@@ -403,9 +428,9 @@ body {
 
 .editorial-tag {
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: var(--mid-grey);
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: var(--rust);
   display: block;
   margin-bottom: 14px;
 }
@@ -416,40 +441,41 @@ body {
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -1px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   margin-bottom: 24px;
 }
 
 .editorial-body {
-  font-size: 15px;
-  color: var(--mid-grey);
+  font-size: 15.5px;
+  color: var(--text-body);
   line-height: 1.7;
   margin-bottom: 18px;
 }
 
 .blueprint-minimal-display {
-  background: var(--pitch-black);
-  color: #ffffff;
-  border-radius: 4px;
-  padding: 35px 30px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+  background: var(--dark-brick);
+  color: var(--cream);
+  border-radius: 8px;
+  padding: 38px 32px;
+  box-shadow: 0 18px 45px rgba(96, 17, 0, 0.18);
+  border: 2px solid var(--border-brick);
 }
 
 .bmp-header, .bmp-footer {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1.5px;
-  color: #71717a;
-  border-bottom: 1px dashed #27272a;
-  padding-bottom: 12px;
+  color: var(--cream);
+  border-bottom: 1px dashed var(--rust);
+  padding-bottom: 14px;
   margin-bottom: 24px;
 }
 
 .bmp-footer {
   border-bottom: none;
-  border-top: 1px dashed #27272a;
+  border-top: 1px dashed var(--rust);
   padding-top: 16px;
   margin-top: 24px;
   margin-bottom: 0;
@@ -462,25 +488,25 @@ body {
 }
 
 .bmp-cell {
-  background: #18181b;
-  border: 1px solid #27272a;
-  color: #e4e4e7;
+  background: #4a0c00;
+  border: 1px solid var(--rust);
+  color: var(--cream);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1px;
   padding: 24px 14px;
   text-align: center;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 /* =========================================
-   4-PILLAR TRUST STRIP (GAZU Icons Strip)
+   4-PILLAR TRUST STRIP (#E2D7B3 Cream Dark)
 ========================================= */
 .gazu-trust-strip {
-  background: #e5e2da;
-  border-top: 1px solid #d4d0c7;
-  border-bottom: 1px solid #d4d0c7;
-  padding: 35px 6%;
+  background: var(--cream-dark);
+  border-top: 2px solid var(--border-cream);
+  border-bottom: 2px solid var(--border-cream);
+  padding: 38px 6%;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 24px;
@@ -489,11 +515,11 @@ body {
 .trust-item {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 15px;
 }
 
 .trust-icon {
-  font-size: 24px;
+  font-size: 26px;
 }
 
 .trust-text {
@@ -502,15 +528,16 @@ body {
 }
 
 .trust-text strong {
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 900;
   letter-spacing: 1px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
 }
 
 .trust-text span {
-  font-size: 11px;
-  color: var(--mid-grey);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 /* Sketch Divider */
@@ -518,18 +545,18 @@ body {
   text-align: center;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 22px;
-  font-weight: 800;
-  color: var(--black);
+  font-weight: 900;
+  color: var(--rust);
   letter-spacing: 8px;
   padding: 50px 0;
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 /* =========================================
-   PAGE 2: DRAWINGS CARDS & SELECTION
+   PAGE 2: DRAWINGS CARDS
 ========================================= */
 .gazu-page2-section {
-  padding: 70px 6% 90px;
+  padding: 75px 6% 95px;
   max-width: 1250px;
   margin: 0 auto;
 }
@@ -539,30 +566,30 @@ body {
   justify-content: space-between;
   align-items: flex-end;
   margin-bottom: 40px;
-  border-bottom: 2px solid var(--pitch-black);
-  padding-bottom: 20px;
+  border-bottom: 3px solid var(--dark-brick);
+  padding-bottom: 22px;
 }
 
 .page2-tag {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 2px;
-  color: var(--mid-grey);
+  color: var(--rust);
   display: block;
   margin-bottom: 6px;
 }
 
 .page2-title-box h2 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 900;
   letter-spacing: -0.5px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
 }
 
 .page2-title-box p {
-  font-size: 14px;
-  color: var(--mid-grey);
+  font-size: 14.5px;
+  color: var(--text-body);
   margin-top: 4px;
 }
 
@@ -570,18 +597,19 @@ body {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   text-decoration: none;
-  border: 1.5px solid var(--pitch-black);
-  padding: 10px 20px;
-  border-radius: 2px;
+  border: 2px solid var(--dark-brick);
+  padding: 10px 22px;
+  border-radius: 4px;
   text-transform: uppercase;
   transition: all 0.2s;
+  background: var(--white);
 }
 
 .btn-outline-back:hover {
-  background: var(--pitch-black);
-  color: #ffffff;
+  background: var(--dark-brick);
+  color: var(--cream);
 }
 
 /* Drawings Grid */
@@ -593,19 +621,19 @@ body {
 
 .gazu-drawing-card {
   background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 4px;
-  padding: 35px 32px;
+  border: 2px solid var(--border-cream);
+  border-radius: 8px;
+  padding: 38px 34px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-warm);
   transition: all 0.25s ease;
 }
 
 .gazu-drawing-card:hover {
   transform: translateY(-4px);
-  border-color: var(--pitch-black);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+  border-color: var(--rust);
+  box-shadow: 0 18px 45px rgba(96, 17, 0, 0.14);
 }
 
 .g-card-top {
@@ -616,29 +644,30 @@ body {
 }
 
 .g-badge {
-  background: var(--pitch-black);
-  color: #ffffff;
+  background: var(--dark-brick);
+  color: var(--cream);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 1.5px;
-  padding: 4px 10px;
-  border-radius: 2px;
+  padding: 5px 12px;
+  border-radius: 4px;
 }
 
 .g-cad-tag {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1px;
-  color: var(--mid-grey);
+  color: var(--rust);
 }
 
 /* CAD Graphic Preview */
 .g-card-graphic {
-  background: var(--pitch-black);
-  color: #ffffff;
+  background: var(--dark-brick);
+  color: var(--cream);
   padding: 24px;
-  border-radius: 2px;
+  border-radius: 6px;
   margin-bottom: 24px;
+  border: 1px solid var(--border-brick);
 }
 
 .cad-mock-solar {
@@ -654,15 +683,15 @@ body {
 }
 
 .pv-unit {
-  background: #18181b;
-  border: 1px solid #3f3f46;
-  color: #ffffff;
+  background: #4a0c00;
+  border: 1px solid var(--rust);
+  color: var(--cream);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   padding: 10px;
   flex: 1;
   text-align: center;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .cad-mock-building {
@@ -674,15 +703,15 @@ body {
 }
 
 .arch-room {
-  background: #18181b;
-  border: 1px dashed #52525b;
-  color: #ffffff;
+  background: #4a0c00;
+  border: 1px dashed var(--rust);
+  color: var(--cream);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .r-living {
@@ -690,40 +719,41 @@ body {
 }
 
 .cad-scale-text {
-  font-size: 10px;
-  color: #71717a;
+  font-size: 10.5px;
+  color: var(--cream);
   display: block;
   text-align: center;
   letter-spacing: 1px;
+  opacity: 0.85;
 }
 
 .g-card-body h3 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 900;
   letter-spacing: 0.5px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   margin-bottom: 10px;
 }
 
 .g-card-desc {
-  font-size: 13.5px;
-  color: var(--mid-grey);
+  font-size: 14px;
+  color: var(--text-body);
   line-height: 1.6;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .g-specs-list {
   list-style: none;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
   flex: 1;
 }
 
 .g-specs-list li {
-  font-size: 13px;
-  color: var(--black);
-  padding: 6px 0;
-  border-bottom: 1px solid #f4f4f5;
+  font-size: 13.5px;
+  color: var(--text-dark);
+  padding: 7px 0;
+  border-bottom: 1px solid #f2ecdb;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -731,39 +761,40 @@ body {
 
 .g-specs-list li span {
   font-weight: 900;
-  color: var(--pitch-black);
+  color: var(--rust);
 }
 
 .btn-apply-black {
   width: 100%;
-  background: var(--pitch-black);
-  color: #ffffff;
-  border: 1px solid var(--pitch-black);
+  background: var(--rust);
+  color: var(--white);
+  border: none;
   padding: 16px;
   font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 900;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
+  box-shadow: 0 6px 20px rgba(179, 32, 0, 0.25);
   transition: all 0.2s ease;
 }
 
 .btn-apply-black:hover {
-  background: #27272a;
-  border-color: #27272a;
+  background: var(--dark-brick);
   transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(96, 17, 0, 0.35);
 }
 
 /* =========================================
-   APPLICATION MODAL POPUP (Monochrome)
+   APPLICATION MODAL POPUP
 ========================================= */
 .modal-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(74, 12, 0, 0.75);
   backdrop-filter: blur(8px);
   z-index: 1000;
   align-items: center;
@@ -776,13 +807,13 @@ body {
 }
 
 .modal-box {
-  background: #ffffff;
-  border: 1px solid #000000;
-  border-radius: 4px;
-  max-width: 500px;
+  background: var(--white);
+  border: 2px solid var(--border-cream);
+  border-radius: 8px;
+  max-width: 520px;
   width: 100%;
-  padding: 40px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+  padding: 42px 40px;
+  box-shadow: 0 25px 60px rgba(96, 17, 0, 0.3);
   position: relative;
   animation: modalIn 0.25s ease-out;
 }
@@ -796,20 +827,21 @@ body {
   position: absolute;
   top: 18px;
   right: 20px;
-  background: #f4f4f5;
+  background: var(--cream);
   border: none;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
-  color: var(--black);
+  color: var(--dark-brick);
+  font-weight: 700;
 }
 
 .btn-close-modal:hover {
-  background: var(--pitch-black);
-  color: #ffffff;
+  background: var(--dark-brick);
+  color: var(--cream);
 }
 
 .modal-header {
@@ -817,23 +849,23 @@ body {
 }
 
 .modal-pre {
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--mid-grey);
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--rust);
   letter-spacing: 2px;
 }
 
 .modal-header h3 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--pitch-black);
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--dark-brick);
   margin: 6px 0 8px;
 }
 
 .modal-header p {
-  font-size: 13px;
-  color: var(--mid-grey);
+  font-size: 13.5px;
+  color: var(--text-body);
 }
 
 .form-group {
@@ -845,80 +877,83 @@ body {
 
 .form-group label {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.5px;
-  color: var(--pitch-black);
+  color: var(--dark-brick);
   text-transform: uppercase;
 }
 
 .form-group input,
 .form-group textarea {
-  padding: 12px 14px;
-  border: 1px solid #d4d4d8;
-  border-radius: 2px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--border-cream);
+  border-radius: 4px;
   font-size: 14px;
   font-family: inherit;
   transition: border-color 0.2s;
-  background: #fafafa;
+  background: var(--cream-light);
+  color: var(--text-dark);
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: var(--pitch-black);
-  background: #ffffff;
+  border-color: var(--rust);
+  background: var(--white);
 }
 
 .btn-modal-submit {
   width: 100%;
-  background: var(--pitch-black);
-  color: #ffffff;
+  background: var(--rust);
+  color: var(--white);
   border: none;
   padding: 16px;
-  border-radius: 2px;
-  font-size: 13px;
-  font-weight: 800;
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 900;
   letter-spacing: 1.5px;
   cursor: pointer;
   margin-top: 10px;
   transition: background 0.2s;
+  box-shadow: 0 6px 20px rgba(179, 32, 0, 0.25);
 }
 
 .btn-modal-submit:hover {
-  background: #27272a;
+  background: var(--dark-brick);
 }
 
 .modal-status {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
   margin-top: 10px;
 }
 
 /* =========================================
-   GAZU FOOTER
+   FOOTER (#601100 Solid)
 ========================================= */
 .gazu-footer {
-  background: var(--pitch-black);
-  color: #ffffff;
-  padding: 60px 6% 35px;
-  border-top: 1px solid #1f1f23;
+  background: var(--dark-brick);
+  color: var(--white);
+  padding: 65px 6% 38px;
+  border-top: 3px solid var(--rust);
 }
 
 .footer-top-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--border-brick);
   padding-bottom: 40px;
   margin-bottom: 25px;
 }
 
 .footer-brand-huge {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 42px;
+  font-size: 44px;
   font-weight: 900;
   letter-spacing: 4px;
+  color: var(--cream);
 }
 
 .footer-links {
@@ -927,16 +962,16 @@ body {
 }
 
 .footer-links a {
-  color: #a1a1aa;
+  color: var(--cream);
   text-decoration: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1.5px;
   transition: color 0.2s;
 }
 
 .footer-links a:hover {
-  color: #ffffff;
+  color: var(--white);
 }
 
 .footer-bottom-row {
@@ -944,14 +979,16 @@ body {
   justify-content: space-between;
   align-items: center;
   font-size: 11px;
-  color: #71717a;
+  color: var(--cream);
   letter-spacing: 1px;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .footer-bottom-row a {
-  color: #ffffff;
+  color: var(--white);
   text-decoration: underline;
+  font-weight: 800;
 }
 
 /* =========================================
@@ -986,7 +1023,7 @@ body {
 
   .category-col {
     border-left: none;
-    border-bottom: 1px solid #27272a;
+    border-bottom: 1px solid var(--border-brick);
     padding-left: 0;
     padding-bottom: 25px;
   }
@@ -1012,150 +1049,3 @@ body {
     gap: 20px;
   }
 }
-
-/* =========================================
-   CLIENT AUTH & MY APPLICATIONS STYLES
-========================================= */
-.nav-auth-btn {
-  background: var(--pitch-black);
-  color: #ffffff;
-  border: 1px solid var(--pitch-black);
-  padding: 8px 14px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.nav-auth-btn:hover {
-  background: #27272a;
-}
-
-.nav-user-greeting {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--pitch-black);
-  letter-spacing: 0.5px;
-}
-
-.nav-myapps-btn {
-  background: #f4f4f5;
-  border: 1px solid #d4d4d8;
-  color: var(--pitch-black);
-  padding: 7px 12px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.nav-myapps-btn:hover {
-  background: var(--pitch-black);
-  color: #ffffff;
-  border-color: var(--pitch-black);
-}
-
-.nav-logout-btn {
-  background: transparent;
-  border: 1px solid #d4d4d8;
-  color: #71717a;
-  padding: 7px 10px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.nav-logout-btn:hover {
-  color: #ef4444;
-  border-color: #ef4444;
-}
-
-/* Auth Tabs */
-.auth-tabs-row {
-  display: flex;
-  border-bottom: 2px solid #e4e4e7;
-  margin-bottom: 24px;
-}
-
-.auth-tab {
-  flex: 1;
-  background: none;
-  border: none;
-  padding: 12px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: #71717a;
-  cursor: pointer;
-  position: relative;
-  transition: color 0.2s;
-}
-
-.auth-tab.active {
-  color: var(--pitch-black);
-}
-
-.auth-tab.active::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--pitch-black);
-}
-
-/* My Applications Tracking Card */
-.my-apps-container {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-height: 400px;
-  overflow-y: auto;
-  padding-right: 5px;
-}
-
-.app-track-card {
-  background: #f8f8f9;
-  border: 1px solid #e4e4e7;
-  border-radius: 4px;
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-}
-
-.app-track-info h4 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--pitch-black);
-  margin-bottom: 4px;
-}
-
-.app-track-info p {
-  font-size: 12px;
-  color: #71717a;
-}
-
-.app-status-badge {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  padding: 5px 12px;
-  border-radius: 2px;
-  text-transform: uppercase;
-}
-
-.st-New { background: #ffedd5; color: #c2410c; }
-.st-Contacted { background: #e0f2fe; color: #0369a1; }
-.st-InProgress { background: #fef08a; color: #854d0e; }
-.st-Closed { background: #dcfce7; color: #15803d; }
