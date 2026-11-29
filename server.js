@@ -18,8 +18,8 @@ app.use((req, res, next) => {
 });
 
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // Ensure database exists
 const dbPath = path.join(__dirname, 'phenoix.db');
@@ -62,6 +62,7 @@ db.exec(`
     project_type TEXT NOT NULL,
     budget TEXT DEFAULT '',
     message TEXT DEFAULT '',
+    attachment TEXT DEFAULT '',
     status TEXT DEFAULT 'New',
     source TEXT DEFAULT 'Contact Form',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -78,10 +79,9 @@ db.exec(`
   );
 `);
 
-// Auto-migrate column user_id if not present in enquiries
-try {
-  db.exec('ALTER TABLE enquiries ADD COLUMN user_id INTEGER DEFAULT NULL');
-} catch (e) {}
+// Auto-migrate columns if not present in enquiries
+try { db.exec('ALTER TABLE enquiries ADD COLUMN user_id INTEGER DEFAULT NULL'); } catch (e) {}
+try { db.exec('ALTER TABLE enquiries ADD COLUMN attachment TEXT DEFAULT ""'); } catch (e) {}
 
 // Helpers: Crypto Hash and Token Generation
 function hashPassword(password, salt) {
@@ -285,10 +285,10 @@ app.get('/api/projects', (req, res) => {
   res.json({ success: true, projects });
 });
 
-// Submit Customer Enquiry (Attach user_id if logged in)
+// Submit Customer Enquiry (Attach user_id & uploaded photo attachment)
 app.post('/api/enquiries', (req, res) => {
   try {
-    const { name, email, project_type, budget, message, source } = req.body;
+    const { name, email, project_type, budget, message, source, attachment } = req.body;
     if (!name || !email) {
       return res.status(400).json({ success: false, message: 'Name and Email are required.' });
     }
@@ -297,8 +297,8 @@ app.post('/api/enquiries', (req, res) => {
     const userId = authUser ? authUser.id : null;
 
     const stmt = db.prepare(`
-      INSERT INTO enquiries (user_id, name, email, project_type, budget, message, source)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO enquiries (user_id, name, email, project_type, budget, message, source, attachment)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const info = stmt.run(
       userId,
@@ -307,7 +307,8 @@ app.post('/api/enquiries', (req, res) => {
       String(project_type || 'Solar Panel Design').slice(0, 100),
       String(budget || 'Flexible').slice(0, 100),
       String(message || '').slice(0, 2000),
-      String(source || 'Website Form').slice(0, 100)
+      String(source || 'Website Form').slice(0, 100),
+      attachment || ''
     );
 
     res.json({

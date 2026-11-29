@@ -441,7 +441,8 @@
                 <th>Client Name</th>
                 <th>Email</th>
                 <th>Project Type</th>
-                <th>Message / Budget</th>
+                <th>Photo</th>
+                <th>Message / Dimensions</th>
                 <th>Source</th>
                 <th>Date</th>
                 <th>Status</th>
@@ -449,7 +450,7 @@
               </tr>
             </thead>
             <tbody id="enquiriesTableBody">
-              <tr><td colspan="9" style="text-align:center; padding:30px;">Loading enquiries...</td></tr>
+              <tr><td colspan="10" style="text-align:center; padding:30px;">Loading enquiries...</td></tr>
             </tbody>
           </table>
         </div>
@@ -660,18 +661,24 @@
         allEnquiries = data.enquiries || [];
 
         if (allEnquiries.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">No enquiries found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:30px; color:var(--text-muted);">No enquiries found.</td></tr>';
           return;
         }
 
         allEnquiries.forEach(e => {
           const dateStr = new Date(e.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const hasPhoto = e.attachment && e.attachment.startsWith('data:image/');
+          const photoHtml = hasPhoto
+            ? `<button onclick="viewAttachment(${e.id})" class="action-btn" style="color:var(--orange); font-weight:700; background:rgba(238,107,67,0.1); border-color:var(--orange);">🖼️ View Photo</button>`
+            : `<span style="color:var(--text-muted); font-size:12px;">—</span>`;
+
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>#${e.id}</td>
             <td><strong>${escapeHtml(e.name)}</strong></td>
             <td><a href="mailto:${escapeHtml(e.email)}" style="color:var(--teal); font-weight:600;">${escapeHtml(e.email)}</a></td>
             <td><span class="badge" style="background:#f1f5f9; color:#334155;">${escapeHtml(e.project_type)}</span></td>
+            <td>${photoHtml}</td>
             <td style="max-width:250px;"><div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(e.message)}">${escapeHtml(e.message || '—')}</div></td>
             <td><small style="color:var(--text-muted);">${escapeHtml(e.source || 'Website')}</small></td>
             <td><small>${dateStr}</small></td>
@@ -868,6 +875,20 @@
       }
     }
 
+    function viewAttachment(id) {
+      const enquiry = allEnquiries.find(e => String(e.id) === String(id));
+      if (!enquiry || !enquiry.attachment) return alert('No attachment found for this enquiry.');
+      document.getElementById('attachmentModalTitle').textContent = `Photo from ${enquiry.name} (${enquiry.project_type})`;
+      document.getElementById('attachmentModalImg').src = enquiry.attachment;
+      document.getElementById('attachmentDownloadBtn').href = enquiry.attachment;
+      document.getElementById('attachmentModal').style.display = 'flex';
+    }
+
+    function closeAttachmentModal() {
+      document.getElementById('attachmentModal').style.display = 'none';
+      document.getElementById('attachmentModalImg').src = '';
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -885,5 +906,25 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+  <!-- Attachment Lightbox Modal -->
+  <div id="attachmentModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:99999; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#fff; border-radius:16px; max-width:850px; width:100%; max-height:92vh; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 25px 60px rgba(0,0,0,0.4);">
+      <div style="padding:16px 22px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0;">
+        <h3 id="attachmentModalTitle" style="font-size:16px; margin:0; color:var(--navy); font-weight:700;">Client Attached Photo</h3>
+        <button onclick="closeAttachmentModal()" style="border:none; background:#f1f5f9; width:32px; height:32px; border-radius:50%; font-size:16px; cursor:pointer; color:#64748b; display:flex; align-items:center; justify-content:center;">✕</button>
+      </div>
+      <div style="padding:20px; overflow:auto; text-align:center; flex:1; background:#0f172a; display:flex; align-items:center; justify-content:center;">
+        <img id="attachmentModalImg" src="" alt="Client Photo" style="max-width:100%; max-height:70vh; object-fit:contain; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5);">
+      </div>
+      <div style="padding:12px 22px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:var(--text-muted);">Click Download to save original image file</span>
+        <div style="display:flex; gap:10px;">
+          <a id="attachmentDownloadBtn" href="" download="client_design_sketch.png" class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:8px 16px;">⬇️ Download Photo</a>
+          <button onclick="closeAttachmentModal()" class="btn-secondary" style="background:#64748b; font-size:13px; padding:8px 16px;">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

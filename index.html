@@ -331,6 +331,22 @@
           <textarea id="clientNotes" rows="3" placeholder="Tell us about special requirements, number of floors, orientation, etc."></textarea>
         </div>
 
+        <!-- Image / Sketch Upload Option -->
+        <div class="form-group">
+          <label>Attach Site / Rooftop / Sketch Photo (Optional)</label>
+          <div class="file-uploader-wrap">
+            <input type="file" id="clientAttachment" accept="image/*,.pdf" style="display:none;" onchange="handleImageSelected(event)">
+            <button type="button" class="btn-choose-file" onclick="document.getElementById('clientAttachment').click()">
+              📷 Choose Image / Sketch Photo
+            </button>
+            <span id="attachedFileName" class="attached-file-name">No file chosen (PNG, JPG, PDF up to 10MB)</span>
+            <div id="imagePreviewBox" class="img-preview-box" style="display:none;">
+              <img id="imagePreviewImg" src="" alt="Selected Photo">
+              <button type="button" class="btn-remove-img" onclick="removeAttachedImage()" title="Remove Image">✕</button>
+            </div>
+          </div>
+        </div>
+
         <button type="submit" id="btnModalSubmit" class="btn-modal-submit">SUBMIT APPLICATION ↗</button>
         <p id="modalStatusMsg" class="modal-status"></p>
       </form>

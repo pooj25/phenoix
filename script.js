@@ -7,6 +7,45 @@ function goToPage2() {
   }
 }
 
+// Current Attached Image (Base64)
+let currentBase64Attachment = '';
+
+function handleImageSelected(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert('File size exceeds 10MB. Please choose a smaller image.');
+    event.target.value = '';
+    return;
+  }
+
+  const fileNameSpan = document.getElementById('attachedFileName');
+  const previewBox = document.getElementById('imagePreviewBox');
+  const previewImg = document.getElementById('imagePreviewImg');
+
+  if (fileNameSpan) fileNameSpan.textContent = `Attached: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    currentBase64Attachment = e.target.result;
+    if (previewImg) previewImg.src = currentBase64Attachment;
+    if (previewBox) previewBox.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeAttachedImage() {
+  currentBase64Attachment = '';
+  const fileInput = document.getElementById('clientAttachment');
+  const fileNameSpan = document.getElementById('attachedFileName');
+  const previewBox = document.getElementById('imagePreviewBox');
+
+  if (fileInput) fileInput.value = '';
+  if (fileNameSpan) fileNameSpan.textContent = 'No file chosen (PNG, JPG, PDF up to 10MB)';
+  if (previewBox) previewBox.style.display = 'none';
+}
+
 // Open Drawing Application Modal (Direct & Instant - No login friction)
 function openApplyModal(drawingType) {
   const modal = document.getElementById('applyModal');
@@ -36,6 +75,7 @@ function closeApplyModal() {
   if (modal) {
     modal.classList.remove('active');
     document.body.style.overflow = '';
+    removeAttachedImage();
   }
 }
 
@@ -82,7 +122,8 @@ async function submitDrawingApplication(e) {
         project_type,
         budget: dimensions,
         message: fullMessage,
-        source: 'Website Drawing Application'
+        source: 'Website Drawing Application',
+        attachment: currentBase64Attachment
       })
     });
 
@@ -91,6 +132,7 @@ async function submitDrawingApplication(e) {
       statusMsg.style.color = '#15803d';
       statusMsg.innerHTML = `✅ <b>Success!</b> Application #${data.id} received. Our engineering team will review and reply to <b>${escapeHtml(email)}</b>.`;
       document.getElementById('drawingApplyForm').reset();
+      removeAttachedImage();
 
       setTimeout(() => {
         closeApplyModal();
