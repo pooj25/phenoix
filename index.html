@@ -32,18 +32,7 @@
     </a>
 
     <div class="nav-right-links">
-      <!-- Logged Out State -->
-      <div id="userLoggedOutView" style="display:flex; align-items:center; gap:10px;">
-        <button class="nav-auth-btn" onclick="openAuthModal('login')">LOGIN / REGISTER 👤</button>
-      </div>
-
-      <!-- Logged In State -->
-      <div id="userLoggedInView" style="display:none; align-items:center; gap:12px;">
-        <span id="navUserName" class="nav-user-greeting">👤 User</span>
-        <button class="nav-myapps-btn" onclick="openMyAppsModal()">MY DRAWINGS (<span id="userAppsCount">0</span>)</button>
-        <button class="nav-logout-btn" onclick="logoutUser()">LOGOUT</button>
-      </div>
-
+      <a href="mailto:phenoixdesign54@gmail.com" class="nav-email-link">✉️ phenoixdesign54@gmail.com</a>
       <a href="/admin" target="_blank" class="nav-admin-btn">ADMIN 🔐</a>
       <button class="nav-cta-btn" onclick="goToPage2()">APPLY ↗</button>
     </div>
@@ -323,71 +312,6 @@
         <button type="submit" id="btnModalSubmit" class="btn-modal-submit">SUBMIT APPLICATION ↗</button>
         <p id="modalStatusMsg" class="modal-status"></p>
       </form>
-    </div>
-  </div>
-
-  <!-- ==============================================
-       CLIENT AUTHENTICATION MODAL (GAZU Style)
-  ============================================== -->
-  <div id="authModal" class="modal-overlay">
-    <div class="modal-box">
-      <button type="button" class="btn-close-modal" onclick="closeAuthModal()" aria-label="Close">×</button>
-      
-      <div class="auth-tabs-row">
-        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">SIGN IN</button>
-        <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">CREATE ACCOUNT</button>
-      </div>
-
-      <!-- Sign In Form -->
-      <form id="userLoginForm" onsubmit="handleUserLogin(event)" style="display: block;">
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="loginEmail" placeholder="e.g. name@example.com" required>
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter your password" required>
-        </div>
-        <button type="submit" id="btnLoginSubmit" class="btn-modal-submit">SIGN IN ➔</button>
-        <p id="loginStatusMsg" class="modal-status"></p>
-      </form>
-
-      <!-- Register / Create Account Form -->
-      <form id="userRegisterForm" onsubmit="handleUserRegister(event)" style="display: none;">
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" id="regName" placeholder="Enter your full name" required>
-        </div>
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="regEmail" placeholder="e.g. name@example.com" required>
-        </div>
-        <div class="form-group">
-          <label>Create Password (Min. 6 chars)</label>
-          <input type="password" id="regPassword" placeholder="Choose a secure password" minlength="6" required>
-        </div>
-        <button type="submit" id="btnRegSubmit" class="btn-modal-submit">CREATE ACCOUNT ➔</button>
-        <p id="regStatusMsg" class="modal-status"></p>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==============================================
-       MY APPLICATIONS & DRAWING TRACKING MODAL
-  ============================================== -->
-  <div id="myAppsModal" class="modal-overlay">
-    <div class="modal-box" style="max-width: 650px;">
-      <button type="button" class="btn-close-modal" onclick="closeMyAppsModal()" aria-label="Close">×</button>
-      
-      <div class="modal-header">
-        <span class="modal-pre">CLIENT DASHBOARD</span>
-        <h3>My Drawing Applications</h3>
-        <p>Track the real-time status of your blueprints and architectural designs:</p>
-      </div>
-
-      <div id="userAppsList" class="my-apps-container">
-        <p style="text-align:center; padding:20px; color:#71717a;">Loading your applications...</p>
-      </div>
     </div>
   </div>
 
